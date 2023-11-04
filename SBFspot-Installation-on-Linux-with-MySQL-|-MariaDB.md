@@ -1,9 +1,6 @@
-![SQLite](http://sqlite.org/images/sqlite370_banner.gif)
+![MySQL](https://www.mysql.com/common/logos/logo-mysql-170x115.png)
 
-Translation by Google: [[NL](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=nl&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-SQLite)] - [[FR](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=fr&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-SQLite)] - [[DE](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=de&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-SQLite)] - [[ES](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=es&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-SQLite)] - [[IT](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=it&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-SQLite)]
-# **SBFspot with SQLite**
-[SQLite](http://sqlite.org/about.html) is a software library that implements a self-contained, serverless, zeroconfiguration, transactional SQL database engine. SQLite is the most widely deployed SQL database engine in the world. The source code for SQLite is in the public domain.  
-SQLite is used on Android smartphones and in popular software such as Firefox, Google Chrome. It is the preferred choice for use with SBFspot.
+Translation by Google: [[NL](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=nl&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[FR](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=fr&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[DE](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=de&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[ES](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=es&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[IT](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=it&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)]
 
 # ⭐️ _**sbfspot-config**_
 If you're planning to run SBFspot on Raspberry Pi, you can skip this installation manual and just run [sbfspot-config](https://github.com/SBFspot/sbfspot-config)    
@@ -35,9 +32,9 @@ sudo apt -y install libboost-date-time-dev libboost-system-dev libboost-filesyst
 ```
 sudo apt -y install libboost-all-dev
 ```
-**Install SQLite:**
+**Install MariaDB client:**
 ```
-sudo apt -y install sqlite3 libsqlite3-dev
+sudo apt -y install mariadb-client libmariadb-dev
 ```
 **Create directories:**
 ```
@@ -62,19 +59,20 @@ If you want to build the latest master branch:
 sudo apt -y install git
 git clone https://github.com/SBFspot/SBFspot.git
 ```
-**Compile SBFspot with SQLite support:**
+**Compile SBFspot with MySQL/MariaDB support:**
 ```
 cd ~/SBFspot/SBFspot
-make sqlite
+make mariadb
 ```
 **Install SBFspot in /usr/local/bin/sbfspot.3:**   
 ```
-sudo make install_sqlite
+sudo make install_mariadb
 ```
-# ⭐️ _**Database setup**_    
+# ⭐️ _**Database setup**_
+In below commands, replace `[hostname]` with the hostname or IP-address of your MySQL/MariaDB server    
 ```
-cd ~/smadata
-sqlite3 SBFspot.db < ~/SBFspot/SBFspot/CreateSQLiteDB.sql
+mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLDB.sql
+mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLUser.sql
 ```
 This should create ~/smadata/SBFspot.db    
 As a quick test, you can already execute a simple query:
