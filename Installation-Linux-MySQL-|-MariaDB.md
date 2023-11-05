@@ -74,7 +74,8 @@ In below commands, replace `[hostname]` with the hostname or IP-address of your 
 mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLDB.sql
 mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLUser.sql
 ```
-As a quick test, you can already execute a simple query:
+As a quick test, you can already execute a simple query:  
+Default password for `SBFspotUser` is `SBFspotPassword`
 ```
 mariadb --host [hostname] -D SBFspot -u SBFspotUser -p
 MariaDB [SBFspot]> select * from config;
