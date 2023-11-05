@@ -1,6 +1,6 @@
 ![MySQL](https://www.mysql.com/common/logos/logo-mysql-170x115.png)
 
-Translation by Google: [[NL](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=nl&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[FR](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=fr&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[DE](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=de&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[ES](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=es&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)] - [[IT](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=it&u=https://github.com/SBFspot/SBFspot/wiki/SBFspot-Installation-on-Linux-with-MySQL-%7C-MariaDB)]
+Translation by Google: [[NL](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=nl&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-MySQL-%7C-MariaDB)] - [[FR](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=fr&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-MySQL-%7C-MariaDB)] - [[DE](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=de&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-MySQL-%7C-MariaDB)] - [[ES](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=es&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-MySQL-%7C-MariaDB)] - [[IT](https://translate.google.com/translate?act=url&depth=1&hl=nl&ie=UTF8&prev=_t&rurl=translate.google.com&sl=en&sp=nmt4&tl=it&u=https://github.com/SBFspot/SBFspot/wiki/Installation-Linux-MySQL-%7C-MariaDB)]
 
 # ⭐️ _**sbfspot-config**_
 If you're planning to run SBFspot on Raspberry Pi, you can skip this installation manual and just run [sbfspot-config](https://github.com/SBFspot/sbfspot-config)    
@@ -74,15 +74,18 @@ In below commands, replace `[hostname]` with the hostname or IP-address of your 
 mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLDB.sql
 mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLUser.sql
 ```
-This should create ~/smadata/SBFspot.db    
 As a quick test, you can already execute a simple query:
 ```
-sqlite3 SBFspot.db
-SQLite version 3.16.2 2017-01-06 16:32:41
-Enter ".help" for usage hints.
-sqlite> select * from config;
-SchemaVersion|1
-sqlite>.quit
+mariadb --host [hostname] -D SBFspot -u SBFspotUser -p
+MariaDB [SBFspot]> select * from config;
++---------------+-------+
+| Key           | Value |
++---------------+-------+
+| SchemaVersion | 2     |
++---------------+-------+
+1 row in set (0.001 sec)
+
+MariaDB [SBFspot]> exit
 ```
 # ⭐️ _**Configuration**_
 For new installations, copy or rename SBFspot.cfg.default to SBFspot.cfg    
