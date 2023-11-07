@@ -110,9 +110,10 @@ If you have more than one inverter, each inverter should have the same NetID > 1
 * `Plantname` : Name for your installation    
 * `Latitude` and `Longitude` : co-ordinates of your installation, used for sunrise and sunset calculation. https://www.gps-coordinates.net/maps
 * `Timezone` : See `date_time_zonespec.csv` for a valid timezone or type `cat /etc/timezone`    
+    
+* `SQL_Hostname` : <Network Name> or <IP-address> of your MySQL/MariaDB server
 
-❗ Following paths are hardcoded for user `pi`. Change this if required.
-* `SQL_Database` : Path to SQLite database – default `/home/pi/smadata/SBFspot.db`    
+❗ Following paths are hardcoded for user pi. Change this if required.    
 * `OutputPath` : Path to CSV files – default `/home/pi/smadata/%Y`
 * `OutputPathEvents` : Path to CSV files for inverter events – default `/home/pi/smadata/%Y/Events`
 
@@ -122,11 +123,16 @@ If you have more than one inverter, each inverter should have the same NetID > 1
 ```
 Now we can check if there is something in the db (don’t forget the ‘;’ at the end of each query):    
 ```
-cd ~/smadata
-sqlite3 SBFspot.db
-SQLite version 3.7.13 2012-06-11 02:05:22
-Enter ".help" for instructions
-Enter SQL statements terminated with a ";"
+mariadb --host [hostname] -D SBFspot -u SBFspotUser -p
+MariaDB [SBFspot]> select * from vwspotdata;
++---------------+-------+
+| Key           | Value |
++---------------+-------+
+|2014-08-26 10:32:08|2014-08-26 10:30:00|SB4000TL|SB 4000TL-20|2100276197|127|56|0.37|0.339|345.3|166.73|178|0|0|0.769|0.0|0.0|232.98|0.0|0.0|183|178|0.0|332|14969473|49.96|15967.7|15502.0|64.7059|OK|Closed|36.84|
++---------------+-------+
+1 row in set (0.001 sec)
+
+MariaDB [SBFspot]> exit
 sqlite> select * from vwspotdata;
 2014-08-26 10:32:08|2014-08-26 10:30:00|SB4000TL|SB 4000TL-20|2100276197|127|56|0.37|0.339|345.3|166.73|178|0|0|0.769|0.0|0.0|232.98|0.0|0.0|183|178|0.0|332|14969473|49.96|15967.7|15502.0|64.7059|OK|Closed|36.84
 sqlite> select * from inverters;
