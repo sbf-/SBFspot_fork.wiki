@@ -177,7 +177,7 @@ MAILTO=""
 */5 6-22 * * * /usr/local/bin/sbfspot.3/daydata
 55 05 * * * /usr/local/bin/sbfspot.3/monthdata
 ```
-# **SBFspotUploadDaemon with SQLite**
+# **SBFspotUploadDaemon with MariaDB**
 To upload your data to [PVoutput](https://pvoutput.org) you need a (free) account and enable API access in the settings.
 
 # ⭐️ _**Installation**_
@@ -186,14 +186,14 @@ To upload your data to [PVoutput](https://pvoutput.org) you need a (free) accoun
 ```
 sudo apt -y install libcurl4-openssl-dev
 ```
-**Compile SBFspotUploadDaemon with SQLite support:**  
+**Compile SBFspotUploadDaemon with MySQL/MariaDB support:**  
 ```
 cd ~/SBFspot/SBFspotUploadDaemon
-make sqlite
+make mariadb
 ```
 **Install SBFspotUploadDaemon in /usr/local/bin/sbfspot.3:**   
 ```
-sudo make install_sqlite
+sudo make install_mariadb
 ```
 # ⭐️ _**Configuration**_
 For new installations, copy or rename SBFspotUpload.cfg.default to SBFspotUpload.cfg  
@@ -213,8 +213,8 @@ If you have more than one inverter, you'll need a PVoutput System ID for each in
 Example: `200212345:4321,200223456:4322`  
 ❗ Don't use the same System ID for multiple inverters, or data of this system will be overwritten each time.  
 * `PVoutput_Key` : Your personal API key  
-* `SQL_Database` : Path to SQLite db – Must be the same as in SBFspot.cfg  
-* `LogDir` : Path for logfiles `/var/log/sbfspot.3`
+
+* `SQL_Hostname` : <Network Name> or <IP-address> of your MySQL/MariaDB server
 
 Create a `service` file:
 ```
@@ -261,8 +261,9 @@ Apr 11 22:53:11 raspberrypi systemd[1]: Starting SBFspot Upload Daemon...
 Apr 11 22:53:11 raspberrypi systemd[1]: Started SBFspot Upload Daemon.
 ```
 # ⭐️ _**Testing**_
-If all goes well, you should see a logfile in /var/log/sbfspot.3:  
+Check upload daemon logging in syslog:  
 ```
+journalctl -r -u SBFspotUpload.service
 [23:37:26] INFO: : Starting...
 [23:37:57] INFO: : Uploading 30 datapoints, starting with 20140611,12:10,13775864,2256 => OK (200)
 [23:39:36] INFO: : Uploading 30 datapoints, starting with 20140611,14:40,13782249,3432,,,62.94,234.95 => OK (200)
