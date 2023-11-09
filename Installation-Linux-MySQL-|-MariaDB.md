@@ -77,7 +77,8 @@ mariadb --host [hostname] -u root -p < ~/SBFspot/SBFspot/CreateMySQLUser.sql
 As a quick test, you can already execute a simple query:  
 Default password for `SBFspotUser` is `SBFspotPassword`
 ```
-mariadb --host [hostname] -D SBFspot -u SBFspotUser -p
+mariadb --host [hostname] -u SBFspotUser -p
+MariaDB [(none)]> use SBFspot;
 MariaDB [SBFspot]> select * from config;
 +---------------+-------+
 | Key           | Value |
@@ -123,7 +124,8 @@ If you have more than one inverter, each inverter should have the same NetID > 1
 ```
 Now we can check if there is something in the db (don’t forget the ‘;’ at the end of each query):    
 ```
-mariadb --host [hostname] -D SBFspot -u SBFspotUser -p
+mariadb --host [hostname] -u SBFspotUser -p
+MariaDB [(none)]> use SBFspot;
 MariaDB [SBFspot]> select * from vwspotdata;
 +---------------------+---------------------+-----------------------+--------------+------------+------+------+------+-------+-------+--------+------+------+------+-------+------+------+--------+------+------+--------+--------+------------+--------+----------+-----------+---------------+------------+-----------+--------+-----------+-------------+
 | TimeStamp           | Nearest5min         | Name                  | Type         | Serial     | Pdc1 | Pdc2 | Idc1 | Idc2  | Udc1  | Udc2   | Pac1 | Pac2 | Pac3 | Iac1  | Iac2 | Iac3 | Uac1   | Uac2 | Uac3 | PdcTot | PacTot | Efficiency | EToday | ETotal   | Frequency | OperatingTime | FeedInTime | BT_Signal | Status | GridRelay | Temperature |
@@ -169,9 +171,6 @@ sudo chmod +x monthdata
 **Create cron jobs:**
 ```
 crontab -e
-
-## Avoid "No MTA installed, discarding output" syslog messages
-MAILTO=""
 
 ## SBFspot
 */5 6-22 * * * /usr/local/bin/sbfspot.3/daydata
@@ -247,28 +246,30 @@ sudo systemctl start SBFspotUpload
 ```
 **Check status:**
 ```
-sudo systemctl status SBFspotUpload
+systemctl status SBFspotUpload.service
 
 ● SBFspotUpload.service - SBFspot Upload Daemon
    Loaded: loaded (/usr/local/bin/sbfspot.3/SBFspotUpload.service; enabled; vendor preset: enabled)
-   Active: active (running) since Wed 2018-04-11 22:53:11 CEST; 4s ago
-  Process: 11521 ExecStart=/usr/local/bin/sbfspot.3/SBFspotUploadDaemon (code=exited, status=0/SUCCESS)
- Main PID: 11522 (SBFspotUploadDa)
+   Active: active (running) since Thu 2023-11-09 17:18:46 CET; 12min ago
+ Main PID: 31131 (SBFspotUploadDa)
+    Tasks: 1 (limit: 877)
    CGroup: /system.slice/SBFspotUpload.service
-           └─11522 /usr/local/bin/sbfspot.3/SBFspotUploadDaemon
+           └─31131 /usr/local/bin/sbfspot.3/SBFspotUploadDaemon -c /usr/local/bin/sbfspot.3/SBFspotUpload.cfg
 
-Apr 11 22:53:11 raspberrypi systemd[1]: Starting SBFspot Upload Daemon...
-Apr 11 22:53:11 raspberrypi systemd[1]: Started SBFspot Upload Daemon.
+Nov 09 17:18:46 raspberrypi systemd[1]: Started SBFspot Upload Daemon.
+Nov 09 17:18:46 raspberrypi SBFspotUploadDaemon[31131]: INFO: SBFspotUploadDaemon Version 3.0.2
 ```
 # ⭐️ _**Testing**_
 Check upload daemon logging in syslog:  
 ```
 journalctl -r -u SBFspotUpload.service
-[23:37:26] INFO: : Starting...
-[23:37:57] INFO: : Uploading 30 datapoints, starting with 20140611,12:10,13775864,2256 => OK (200)
-[23:39:36] INFO: : Uploading 30 datapoints, starting with 20140611,14:40,13782249,3432,,,62.94,234.95 => OK (200)
-[23:41:14] INFO: : Uploading 30 datapoints, starting with 20140611,17:10,13788507,2736,,,60.94,236.69 => OK (200)
-[23:42:51] INFO: : Uploading 25 datapoints, starting with 20140611,19:40,13793775,1704,,,54.31,237.53 => OK (200)
+-- Logs begin at Sun 2023-11-05 21:02:32 CET, end at Thu 2023-11-09 17:30:05 CET. --
+Nov 09 17:24:31 raspberrypi SBFspotUploadDaemon[31131]: INFO: Uploading 3 datapoints, starting with 20231109,15:40,53743548,84 => OK (200)
+Nov 09 17:23:31 raspberrypi SBFspotUploadDaemon[31131]: INFO: Uploading 30 datapoints, starting with 20231109,13:10,53742750,576 => OK (200)
+Nov 09 17:22:31 raspberrypi SBFspotUploadDaemon[31131]: INFO: Uploading 30 datapoints, starting with 20231109,10:40,53740563,588 => OK (200)
+Nov 09 17:21:31 raspberrypi SBFspotUploadDaemon[31131]: INFO: Uploading 30 datapoints, starting with 20231109,08:10,53739796,0 => OK (200)
+Nov 09 17:18:46 raspberrypi SBFspotUploadDaemon[31131]: INFO: SBFspotUploadDaemon Version 3.0.2
+Nov 09 17:18:46 raspberrypi systemd[1]: Started SBFspot Upload Daemon.
 ```
 A few minutes later, your PVoutput graphs should be updated.
 
@@ -277,62 +278,61 @@ By default, Inverter Temperature (V5) and Uac1 (V6) are uploaded to PVoutput. Th
 
 ```SQL
 CREATE VIEW vwPvoData AS
-    SELECT dd.Timestamp,
-        dd.Name,
-        dd.Type,
-        dd.Serial,
-        dd.TotalYield AS V1,
-        dd.Power AS V2,
-        cons.EnergyUsed AS V3,
-        cons.PowerUsed AS V4,
-        spot.Temperature AS V5,
-        spot.Uac1 AS V6,
-        NULL AS V7,
-        NULL AS V8,
-        NULL AS V9,
-        NULL AS V10,
-        NULL AS V11,
-        NULL AS V12,
-        dd.PVoutput
-    FROM vwDayData AS dd
-    LEFT JOIN vwAvgSpotData AS spot ON dd.Serial = spot.Serial AND dd.Timestamp = spot.Nearest5min
-    LEFT JOIN vwAvgConsumption AS cons ON dd.Timestamp = cons.Nearest5min
-    ORDER BY dd.Timestamp DESC;
+SELECT dd.Timestamp,
+    dd.Name,
+    dd.Type,
+    dd.Serial,
+    dd.TotalYield AS V1,
+    dd.Power AS V2,
+    cons.EnergyUsed AS V3,
+    cons.PowerUsed AS V4,
+    spot.Temperature AS V5,
+    spot.Uac1 AS V6,
+    NULL AS V7,
+    NULL AS V8,
+    NULL AS V9,
+    NULL AS V10,
+    NULL AS V11,
+    NULL AS V12,
+    dd.PVoutput
+FROM vwDayData AS dd
+    LEFT JOIN vwAvgSpotData AS spot
+        ON dd.Serial = spot.Serial AND dd.Timestamp = spot.Nearest5min
+    LEFT JOIN vwAvgConsumption AS cons
+        ON dd.Timestamp = cons.Nearest5min
+ORDER BY dd.Timestamp DESC;
 ```
 Suppose we want ambient temperature (Weather Underground) instead of inverter temperature and DC voltage instead of AC. In the example below this is achieved by replacing the data for `V5` and `V6`.
-```
-cd ~/smadata
-sqlite3 SBFspot
-```
-Since SQLite doesn’t allow us to alter a view, we have to delete it first:  
-```SQL
-DROP VIEW IF EXISTS vwPvoData;
-```
-Then, recreate the view with the changes:
 
+```
+mariadb --host [hostname] -D SBFspot -u SBFspotUser -p
+```
+Change the view:
 ```SQL
-CREATE VIEW vwPvoData AS
-    SELECT dd.Timestamp,
-        dd.Name,
-        dd.Type,
-        dd.Serial,
-        dd.TotalYield AS V1,
-        dd.Power AS V2,
-        cons.EnergyUsed AS V3,
-        cons.PowerUsed AS V4,
-        NULL AS V5,      -- Don't upload internal inverter temperature 
-        spot.Udc1 AS V6, -- DC Voltage String 1 instead of AC mains
-        NULL AS V7,
-        NULL AS V8,
-        NULL AS V9,
-        NULL AS V10,
-        NULL AS V11,
-        NULL AS V12,
-        dd.PVoutput
-    FROM vwDayData AS dd
-    LEFT JOIN vwAvgSpotData AS spot ON dd.Serial = spot.Serial AND dd.Timestamp = spot.Nearest5min
-    LEFT JOIN vwAvgConsumption AS cons ON dd.Timestamp = cons.Nearest5min 
-    ORDER BY dd.Timestamp DESC; 
+ALTER VIEW vwPvoData AS
+SELECT dd.Timestamp,
+    dd.Name,
+    dd.Type,
+    dd.Serial,
+    dd.TotalYield AS V1,
+    dd.Power AS V2,
+    cons.EnergyUsed AS V3,
+    cons.PowerUsed AS V4,
+    NULL AS V5,      -- Don't upload internal inverter temperature 
+    spot.Udc1 AS V6, -- DC Voltage String 1 instead of AC mains
+    NULL AS V7,
+    NULL AS V8,
+    NULL AS V9,
+    NULL AS V10,
+    NULL AS V11,
+    NULL AS V12,
+    dd.PVoutput
+FROM vwDayData AS dd
+    LEFT JOIN vwAvgSpotData AS spot
+        ON dd.Serial = spot.Serial AND dd.Timestamp = spot.Nearest5min
+    LEFT JOIN vwAvgConsumption AS cons
+        ON dd.Timestamp = cons.Nearest5min
+ORDER BY dd.Timestamp DESC;
  ```
 ❗ You can only change the `V5..V12` parameters. `V1..V4` are fixed. Also, make sure all `V1..V12` are present.
 
