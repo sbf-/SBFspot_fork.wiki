@@ -213,7 +213,7 @@ Example: `200212345:4321,200223456:4322`
 ❗ Don't use the same System ID for multiple inverters, or data of this system will be overwritten each time.  
 * `PVoutput_Key` : Your personal API key  
 
-* `SQL_Hostname` : <Network Name> or <IP-address> of your MySQL/MariaDB server
+* `SQL_Hostname` : Network Name or IP-address of your MySQL/MariaDB server
 
 Create a `service` file:
 ```
