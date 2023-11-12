@@ -6,7 +6,7 @@ Translation by Google: [[NL](https://translate.google.com/translate?act=url&dept
 If you're planning to run SBFspot on Raspberry Pi, you can skip this installation manual and just run [sbfspot-config](https://github.com/SBFspot/sbfspot-config)    
 Run this command on your Pi and follow the self-explaining menu:
 
-`curl -s https://raw.githubusercontent.com/sbfspot/sbfspot-config/master/sbfspot-config | sudo bash`
+`sudo bash -c "$(curl -s https://raw.githubusercontent.com/sbfspot/sbfspot-config/master/sbfspot-config)"`
 
 It runs as root, so you might want to take a look at the script first.
 
