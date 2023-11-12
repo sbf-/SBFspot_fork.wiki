@@ -215,11 +215,11 @@ Example: `200212345:4321,200223456:4322`
 
 * `SQL_Hostname` : Network Name or IP-address of your MySQL/MariaDB server
 
-Create a `service` file:
+**Create a service file:**
 ```
 sudo nano /usr/local/bin/sbfspot.3/SBFspotUpload.service
 ```
-**Add these lines:**
+Add these lines:
 ```
 [Unit]
 Description=SBFspot Upload Daemon
@@ -341,28 +341,30 @@ When in [PVoutput donation mode](https://pvoutput.org/help.html#donations), you 
 The next example shows the query to upload `Udc1(V7), Udc2(V8), Pdc1(V9)` and `Pdc2(V10)`
 
 ```SQL
-CREATE VIEW vwPvoData AS
-    SELECT dd.Timestamp,
-        dd.Name,
-        dd.Type,
-        dd.Serial,
-        dd.TotalYield AS V1,
-        dd.Power AS V2,
-        cons.EnergyUsed AS V3,
-        cons.PowerUsed AS V4,
-        NULL AS V5,
-        spot.Uac1 AS V6,
-        spot.Udc1 AS V7,  -- DC Voltage String 1
-        spot.Udc2 AS V8,  -- DC Voltage String 2
-        spot.Pdc1 AS V9,  -- DC Power String 1
-        spot.Pdc2 AS V10, -- DC Power String 2
-        NULL AS V11,
-        NULL AS V12,
-        dd.PVoutput
-    FROM vwDayData AS dd
-    LEFT JOIN vwAvgSpotData AS spot ON dd.Serial = spot.Serial AND dd.Timestamp = spot.Nearest5min
-    LEFT JOIN vwAvgConsumption AS cons ON dd.Timestamp = cons.Nearest5min 
-    ORDER BY dd.Timestamp DESC; 
+ALTER VIEW vwPvoData AS
+SELECT dd.Timestamp,
+    dd.Name,
+    dd.Type,
+    dd.Serial,
+    dd.TotalYield AS V1,
+    dd.Power AS V2,
+    cons.EnergyUsed AS V3,
+    cons.PowerUsed AS V4,
+    spot.Temperature AS V5,
+    spot.Uac1 AS V6,
+    spot.Udc1 AS V7,  -- DC Voltage String 1
+    spot.Udc2 AS V8,  -- DC Voltage String 2
+    spot.Pdc1 AS V9,  -- DC Power String 1
+    spot.Pdc2 AS V10, -- DC Power String 2
+    NULL AS V11,
+    NULL AS V12,
+    dd.PVoutput
+FROM vwDayData AS dd
+    LEFT JOIN vwAvgSpotData AS spot
+        ON dd.Serial = spot.Serial AND dd.Timestamp = spot.Nearest5min
+    LEFT JOIN vwAvgConsumption AS cons
+        ON dd.Timestamp = cons.Nearest5min 
+ORDER BY dd.Timestamp DESC; 
 ```
 # ⭐️ _**Join the Team**_
 * Go to the [SBFspot Team page](https://pvoutput.org/listteam.jsp?tid=613) on PVoutput
